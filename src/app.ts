@@ -1,27 +1,11 @@
  
+import { EquipmentService } from "./equipment-service.js";
 import type { Equipment, EquipmentStatus } from "./models.js";
 
-// ---------- Service: ดึงข้อมูลอุปกรณ์ ----------
-class EquipmentService {
-    private url: string;
 
-    constructor(url: string) {
-        this.url = url;
-    }
-
-    async getAll(): Promise<Equipment[]> {
-        const response = await fetch(this.url);
-
-        if (!response.ok) {
-            throw new Error(`โหลดข้อมูลไม่สำเร็จ (HTTP ${response.status})`);
-        }
-
-        return response.json();
-    }
-}
 
 // ---------- ข้อมูลอุปกรณ์ ----------
-const service = new EquipmentService("data/equipment.json");
+const service = new EquipmentService("data/equipment-x.json");
 
 let equipments: Equipment[] = [];
 
@@ -39,16 +23,14 @@ function showMessage(text: string, isError = false): void {
 }
 
 async function loadEquipments(): Promise<boolean> {
-    showMessage("กำลังโหลด...");
-
-    try {
-        equipments = await service.getAll();
-        return true;
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        showMessage(message, true);
+    showMessage("กํา ลังโหลด...");
+    const result = await service.getAll();
+    if (result.error !== null || result.data === null) {
+        showMessage(result.error ?? "ไม่พบข้อมูล", true);
         return false;
     }
+    equipments = result.data;
+    return true;
 }
 
 // ---------- P2: สร้างการ์ด ----------
